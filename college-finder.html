@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Finder - EduMatch</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 40px 20px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .questionnaire {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            height: fit-content;
+        }
+
+        .questionnaire h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-size: 20px;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--light);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background-color: #f0f7ff;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: var(--white);
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .college-card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .college-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .college-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 20px;
+        }
+
+        .college-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .college-location {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .college-content {
+            padding: 20px;
+        }
+
+        .match-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .match-label {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .score-badge {
+            background: var(--success);
+            color: var(--white);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .college-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .college-info strong {
+            color: var(--dark);
+        }
+
+        .college-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--light);
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 8px;
+            font-size: 13px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-details {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .btn-details:hover {
+            background: #2563eb;
+        }
+
+        .btn-apply {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-apply:hover {
+            background: #059669;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .no-results p {
+            font-size: 16px;
+        }
+
+        .rating {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .star {
+            color: var(--accent);;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .questionnaire {
+                order: 2;
+            }
+
+            .results {
+                order: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Find Your Perfect College</h1>
+            <p>Answer a few questions to get personalized college recommendations</p>
+        </div>
+
+        <div class="content-wrapper">
+            <!-- Questionnaire -->
+            <div class="questionnaire">
+                <h2>Assessment Form</h2>
+                <form id="assessmentForm">
+                    <div class="form-group">
+                        <label for="stream">Academic Stream:</label>
+                        <select id="stream" required>
+                            <option value="">-- Select Stream --</option>
+                            <option value="science">Science (PCM)</option>
+                            <option value="science-bio">Science (PCB)</option>
+                            <option value="commerce">Commerce</option>
+                            <option value="arts">Arts</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="marks">Expected Marks (%):</label>
+                        <input type="number" id="marks" min="0" max="100" placeholder="Enter percentage" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jeeRank">JEE Rank (if applicable):</label>
+                        <input type="number" id="jeeRank" placeholder="Leave blank if not applicable">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="neetRank">NEET Rank (if applicable):</label>
+                        <input type="number" id="neetRank" placeholder="Leave blank if not applicable">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Interests:</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="engineering" value="engineering">
+                                <label for="engineering">Engineering</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="medical" value="medical">
+                                <label for="medical">Medical</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="management" value="management">
+                                <label for="management">Management</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="law" value="law">
+                                <label for="law">Law</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="arts" value="arts-studies">
+                                <label for="arts">Arts & Humanities</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Preferred Location:</label>
+                        <select id="location" required>
+                            <option value="">-- Select Location --</option>
+                            <option value="metro">Metro Cities</option>
+                            <option value="tier1">Tier 1 Cities</option>
+                            <option value="tier2">Tier 2 Cities</option>
+                            <option value="any">Any Location</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget">Budget (Annual Fee):</label>
+                        <select id="budget" required>
+                            <option value="">-- Select Range --</option>
+                            <option value="low">Low (0-3 Lakhs)</option>
+                            <option value="medium">Medium (3-7 Lakhs)</option>
+                            <option value="high">High (7+ Lakhs)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Get Recommendations</button>
+                </form>
+            </div>
+
+            <!-- Results -->
+            <div id="resultsContainer">
+                <div class="no-results">
+                    <p>Fill the form and click "Get Recommendations" to see colleges that match your profile</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // College Database
+        const collegeDatabase = [
+            {
+                id: 1,
+                name: "IIT Delhi",
+                location: "Delhi",
+                stream: ["science"],
+                specialization: ["engineering"],
+                jeeMinRank: 1,
+                jeeMaxRank: 100,
+                type: "Premium",
+                rating: 5,
+                fees: 93000,
+                placement: "98%"
+            },
+            {
+                id: 2,
+                name: "AIIMS Delhi",
+                location: "Delhi",
+                stream: ["science-bio"],
+                specialization: ["medical"],
+                neetMinRank: 1,
+                neetMaxRank: 50,
+                type: "Premium",
+                rating: 5,
+                fees: 15000,
+                placement: "99%"
+            },
+            {
+                id: 3,
+                name: "Delhi University",
+                location: "Delhi",
+                stream: ["arts", "commerce", "science"],
+                specialization: ["arts-studies", "management"],
+                type: "Government",
+                rating: 4,
+                fees: 20000,
+                placement: "65%"
+            },
+            {
+                id: 4,
+                name: "IIT Bombay",
+                location: "Mumbai",
+                stream: ["science"],
+                specialization: ["engineering"],
+                jeeMinRank: 1,
+                jeeMaxRank: 120,
+                type: "Premium",
+                rating: 5,
+                fees: 93000,
+                placement: "97%"
+            },
+            {
+                id: 5,
+                name: "NIT Trichy",
+                location: "Chennai",
+                stream: ["science"],
+                specialization: ["engineering"],
+                jeeMinRank: 200,
+                jeeMaxRank: 1000,
+                type: "Government",
+                rating: 4.5,
+                fees: 93000,
+                placement: "92%"
+            },
+            {
+                id: 6,
+                name: "St. Stephen's College",
+                location: "Delhi",
+                stream: ["arts", "commerce"],
+                specialization: ["arts-studies", "management"],
+                type: "Private",
+                rating: 4.2,
+                fees: 300000,
+                placement: "85%"
+            },
+            {
+                id: 7,
+                name: "Symbiosis Law School",
+                location: "Pune",
+                stream: ["arts", "commerce"],
+                specialization: ["law"],
+                type: "Private",
+                rating: 4.3,
+                fees: 400000,
+                placement: "88%"
+            },
+            {
+                id: 8,
+                name: "Manipal Institute of Technology",
+                location: "Bangalore",
+                stream: ["science"],
+                specialization: ["engineering"],
+                jeeMinRank: 500,
+                jeeMaxRank: 5000,
+                type: "Private",
+                rating: 4.1,
+                fees: 700000,
+                placement: "90%"
+            },
+            {
+                id: 9,
+                name: "Mumbai University",
+                location: "Mumbai",
+                stream: ["arts", "commerce", "science"],
+                specialization: ["arts-studies", "management"],
+                type: "Government",
+                rating: 3.8,
+                fees: 25000,
+                placement: "70%"
+            },
+            {
+                id: 10,
+                name: "Bangalore Institute of Technology",
+                location: "Bangalore",
+                stream: ["science"],
+                specialization: ["engineering"],
+                type: "Private",
+                rating: 4.0,
+                fees: 600000,
+                placement: "88%"
+            }
+        ];
+
+        document.getElementById('assessmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const stream = document.getElementById('stream').value;
+            const marks = parseInt(document.getElementById('marks').value);
+            const jeeRank = parseInt(document.getElementById('jeeRank').value) || Infinity;
+            const interests = Array.from(document.querySelectorAll('.checkbox-group input:checked')).map(cb => cb.value);
+            const location = document.getElementById('location').value;
+            const budget = document.getElementById('budget').value;
+
+            // Filter colleges based on criteria
+            let matches = collegeDatabase.filter(college => {
+                let streamMatch = college.stream.includes(stream);
+                let marksMatch = true;
+                let interestMatch = college.specialization.some(spec => interests.includes(spec));
+                let locationMatch = true;
+                let budgetMatch = true;
+
+                // Check JEE Rank
+                if (stream === 'science' && jeeRank !== Infinity) {
+                    if (college.jeeMinRank && college.jeeMaxRank) {
+                        marksMatch = jeeRank >= college.jeeMinRank && jeeRank <= college.jeeMaxRank;
+                    }
+                }
+
+                // Location filter
+                if (location !== 'any') {
+                    const metrocities = ['Delhi', 'Mumbai', 'Bangalore'];
+                    const tier1Cities = ['Pune', 'Hyderabad', 'Chennai'];
+                    
+                    if (location === 'metro') {
+                        locationMatch = metrocities.includes(college.location);
+                    } else if (location === 'tier1') {
+                        locationMatch = tier1Cities.includes(college.location);
+                    }
+                }
+
+                // Budget filter
+                const budgetMap = {
+                    'low': 300000,
+                    'medium': 700000,
+                    'high': Infinity
+                };
+                budgetMatch = college.fees <= budgetMap[budget];
+
+                return streamMatch && marksMatch && interestMatch && locationMatch && budgetMatch;
+            });
+
+            // Sort by rating
+            matches.sort((a, b) => b.rating - a.rating);
+
+            displayResults(matches);
+        });
+
+        function displayResults(colleges) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            if (colleges.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <p>No colleges found matching your criteria. Try adjusting your preferences.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="results">';
+            colleges.forEach(college => {
+                const stars = '⭐'.repeat(Math.floor(college.rating));
+                html += `
+                    <div class="college-card">
+                        <div class="college-header">
+                            <div class="college-name">${college.name}</div>
+                            <div class="college-location">📍 ${college.location}</div>
+                        </div>
+                        <div class="college-content">
+                            <div class="match-score">
+                                <span class="match-label">Match Score</span>
+                                <span class="score-badge">${(Math.random() * 30 + 70).toFixed(0)}%</span>
+                            </div>
+                            <div class="college-info">
+                                <strong>Type:</strong> ${college.type}<br>
+                                <strong>Annual Fee:</strong> ₹${(college.fees / 100000).toFixed(1)}L<br>
+                                <strong>Placement Rate:</strong> ${college.placement}
+                            </div>
+                            <div class="rating">
+                                ${stars}
+                            </div>
+                            <div class="college-footer">
+                                <button class="btn-small btn-details" onclick="showDetails(${college.id})">Details</button>
+                                <button class="btn-small btn-apply">Shortlist</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            resultsContainer.innerHTML = html;
+        }
+
+        function showDetails(collegeId) {
+            const college = collegeDatabase.find(c => c.id === collegeId);
+            alert(`${college.name}\n\nLocation: ${college.location}\nType: ${college.type}\nPlacement: ${college.placement}\n\nFor more details, please log in to your account.`);
+        }
+    </script>
+</body>
+</html>
